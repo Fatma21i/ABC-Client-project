@@ -211,9 +211,3 @@ with tab_quality:
             use_container_width=True,
         )
 
-
-python seed_data.py
-Remove-Item seed_data.py
-git add -f deploy_data/*.parquet
-git commit -m "data: add deploy_data parquet marts"
-git push
