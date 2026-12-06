@@ -1,1 +1,5 @@
-
+python seed_data.py
+Remove-Item seed_data.py
+git add -f deploy_data/*.parquet
+git commit -m "data: seed dashboard parquet files"
+git push
