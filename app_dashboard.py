@@ -1,4 +1,4 @@
- """FleetSense operations dashboard (FR-1.06, CR-1). Run: streamlit run app_dashboard.py
+"""FleetSense operations dashboard (FR-1.06, CR-1). Run: streamlit run app_dashboard.py
 
 The page reads small derived Parquet marts through DuckDB, so every number is a SQL query
 that the reviewer can copy from the "SQL used" expanders and reproduce (AC-1.3).
@@ -183,11 +183,12 @@ GROUP BY 1 ORDER BY forecast_trips DESC"""
             st.dataframe(query(ZONE_FC_SQL, [zone_ids, zone_ids]), hide_index=True, use_container_width=True)
             with st.expander("SQL used"):
                 st.code(FC_SQL, language="sql")
-                st.code(ZONE_FC_SQL, language="sql")
 
 with tab_quality:
-    st.subheader("Run log reconciliation (rows in = loaded + quarantined)")
-    if table_exists("run_log"):
+    if not table_exists("run_log") or not table_exists("quarantine_summary"):
+        st.info("`run_log.parquet` or `quarantine_summary.parquet` not found in `deploy_data/`.")
+    else:
+        st.subheader("Run log reconciliation (rows in = loaded + quarantined)")
         st.dataframe(
             query(
                 """SELECT source_month, status, rows_in, rows_loaded, rows_quarantined,
@@ -199,19 +200,13 @@ with tab_quality:
             hide_index=True,
             use_container_width=True,
         )
-    else:
-        st.info("`run_log.parquet` not found in `deploy_data/`.")
-
-    st.subheader("Quarantined rows by reason")
-    if table_exists("quarantine_summary"):
+        st.subheader("Quarantined rows by reason")
         st.dataframe(
             query(
-                """SELECT reason_code, COALESCE(sum(n), 0) AS rows FROM quarantine_summary
+                """SELECT reason_code, sum(n) AS rows FROM quarantine_summary
                    GROUP BY 1 ORDER BY 2 DESC""",
                 [],
             ),
             hide_index=True,
             use_container_width=True,
         )
-    else:
-        st.info("`quarantine_summary.parquet` not found in `deploy_data/`.")
