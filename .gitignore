@@ -1,0 +1,11 @@
+data/
+*.duckdb
+*.duckdb.wal
+.env
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.coverage
+*.parquet.part
+!deploy_data/*.parquet
+models/
