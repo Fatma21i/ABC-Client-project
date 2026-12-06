@@ -4,10 +4,8 @@ import pandas as pd
 d = Path("deploy_data")
 d.mkdir(exist_ok=True)
 
-zone_ids = list((132, 138, 161, 236, 237))
-
 pd.DataFrame({
-    "zone_id": zone_ids,
+    "zone_id": list((132, 138, 161, 236, 237)),
     "zone_name": list((
         "JFK Airport",
         "LaGuardia Airport",
