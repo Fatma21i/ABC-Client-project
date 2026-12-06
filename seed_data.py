@@ -4,26 +4,28 @@ import pandas as pd
 d = Path("deploy_data")
 d.mkdir(exist_ok=True)
 
+zone_ids = list((132, 138, 161, 236, 237))
+
 pd.DataFrame({
-    "zone_id":,
-    "zone_name": [
+    "zone_id": zone_ids,
+    "zone_name": list((
         "JFK Airport",
         "LaGuardia Airport",
         "Midtown Center",
         "Upper East Side North",
         "Upper East Side South",
-    ],
-    "borough": ["Queens", "Queens", "Manhattan", "Manhattan", "Manhattan"],
+    )),
+    "borough": list(("Queens", "Queens", "Manhattan", "Manhattan", "Manhattan")),
 }).to_parquet(d / "dim_zones.parquet", index=False)
 
 dates = pd.date_range("2024-01-01", "2024-01-07", freq="D")
-daily = []
+daily = list()
 for dt in dates:
-    for zid, trips, fare, tolls in [
+    for zid, trips, fare, tolls in (
         (132, 420, 24500.0, 4100.0),
         (161, 890, 16200.0, 2300.0),
         (237, 760, 13100.0, 1900.0),
-    ]:
+    ):
         daily.append({
             "pickup_date": dt.date(),
             "pickup_zone_id": zid,
@@ -34,10 +36,10 @@ for dt in dates:
         })
 pd.DataFrame(daily).to_parquet(d / "daily_zone_revenue.parquet", index=False)
 
-hourly = []
+hourly = list()
 for dt in dates[:2]:
     for hr in range(24):
-        for zid in:
+        for zid in (132, 161, 237):
             hourly.append({
                 "pickup_date": dt.date(),
                 "pickup_hour": hr,
@@ -49,13 +51,13 @@ pd.DataFrame(hourly).to_parquet(d / "hourly_zone_demand.parquet", index=False)
 (
     pd.DataFrame(daily)
     .groupby("pickup_zone_id", as_index=False)[
-        ["revenue_with_tolls_surcharges", "revenue_without_tolls_surcharges"]
+        list(("revenue_with_tolls_surcharges", "revenue_without_tolls_surcharges"))
     ]
     .sum()
     .to_parquet(d / "cr1_zone_revenue.parquet", index=False)
 )
 
-pd.DataFrame([
+pd.DataFrame(list((
     {
         "run_id": 1,
         "source_month": "2024-01",
@@ -63,19 +65,12 @@ pd.DataFrame([
         "rows_in": 15000,
         "rows_loaded": 14850,
         "rows_quarantined": 150,
-    }
-]).to_parquet(d / "run_log.parquet", index=False)
+    },
+))).to_parquet(d / "run_log.parquet", index=False)
 
-pd.DataFrame([
+pd.DataFrame(list((
     {"reason_code": "NEGATIVE_FARE", "n": 90},
     {"reason_code": "INVALID_ZONE_ID", "n": 60},
-]).to_parquet(d / "quarantine_summary.parquet", index=False)
+))).to_parquet(d / "quarantine_summary.parquet", index=False)
 
-print("Done! Files created in deploy_data/")
-
-
-python seed_data.py
-Remove-Item seed_data.py
-git add -f deploy_data/*.parquet
-git commit -m "data: add deploy_data parquet marts"
-git push
+print("SUCCESS: Created all 6 parquet files in deploy_data/")
